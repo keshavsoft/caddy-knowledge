@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q: How to publish a static website? — Caddy Knowledge Base</title>
+  <meta name="description" content="Interactive 5-step checklist with live inputs and per-command copy-to-clipboard for publishing a static website on an Ubuntu VPS with Caddy.">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>">
+  <style>
+    main.clean-page {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.5rem 1.75rem 4.5rem;
+    }
+    .top-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .top-links a, .theme-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      background: transparent;
+      border: none;
+      font: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+    .top-links a:hover, .theme-link:hover { color: var(--primary); }
+
+    h1 { font-size: 2rem; margin-bottom: 0.4rem; }
+    .subtitle { font-size: 0.96rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+
+    /* Compact Live Inputs Bar */
+    .inputs-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+      margin-bottom: 0.9rem;
+    }
+    .field label {
+      display: block;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+    .field input {
+      width: 100%;
+      background: var(--code-bg);
+      color: #f3f4f6;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 0.42rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      outline: none;
+    }
+    [data-theme="light"] .field input {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+    .field input:focus-visible {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-glow);
+    }
+
+    /* Progress Strip */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      background: var(--card-border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.2s ease;
+    }
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .reset-btn:hover { color: var(--text); border-color: var(--primary); }
+
+    /* Step Blocks */
+    .step-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.9rem 1.05rem;
+      margin-bottom: 0.8rem;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .step-card.is-done {
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .step-card.is-done .step-title {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+    .step-check {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-glow);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }
+    .step-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      flex: 1;
+      min-width: 180px;
+      cursor: pointer;
+    }
+    .where-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+    }
+    .where-vps { color: #fb923c; border-color: rgba(251, 146, 60, 0.35); background: rgba(251, 146, 60, 0.1); }
+    [data-theme="light"] .where-vps { color: #c2410c; }
+    .where-win { color: var(--primary); border-color: rgba(56, 189, 248, 0.35); background: var(--primary-glow); }
+    .where-web { color: var(--accent); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.1); }
+
+    .step-note {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0 0 0.55rem 1.7rem;
+      line-height: 1.5;
+    }
+    .step-warn {
+      font-size: 0.82rem;
+      color: var(--warning);
+      margin: 0.45rem 0 0.2rem 1.7rem;
+      line-height: 1.45;
+    }
+    [data-theme="light"] .step-warn { color: #b45309; }
+
+    /* Single Command Row */
+    .cmd-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-left: 1.7rem;
+    }
+    .cmd-sublabel {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 7px;
+      padding: 0.4rem 0.45rem 0.4rem 0.75rem;
+    }
+    .cmd-row code {
+      flex: 1;
+      background: transparent;
+      color: #e2e8f0;
+      padding: 0;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.45;
+    }
+    .cmd-copy {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+      border-radius: 5px;
+      padding: 0.24rem 0.6rem;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cmd-copy:hover { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+    .cmd-copy:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .cmd-copy.copied {
+      color: #34d399;
+      border-color: #34d399;
+      background: rgba(52, 211, 153, 0.12);
+    }
+
+    /* Collapsible Story & Links */
+    .step-more {
+      margin: 0.55rem 0 0 1.7rem;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+    .step-more summary {
+      cursor: pointer;
+      color: var(--text-muted);
+      font-weight: 600;
+      user-select: none;
+      width: fit-content;
+    }
+    .step-more summary:hover { color: var(--primary); }
+    .step-more-body {
+      margin-top: 0.45rem;
+      padding: 0.65rem 0.8rem;
+      background: rgba(148, 163, 184, 0.06);
+      border-left: 2px solid var(--card-border);
+      border-radius: 0 6px 6px 0;
+      line-height: 1.6;
+    }
+    .step-more-body a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .step-more-body a:hover { text-decoration: underline; }
+    .step-more-body ul { margin: 0.35rem 0 0.35rem 1.15rem; }
+
+    .footer-note {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .footer-note a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .footer-note a:hover { text-decoration: underline; }
+
+    @media (max-width: 680px) {
+      main.clean-page { padding: 1.1rem 1rem 3.5rem; }
+      .inputs-bar { grid-template-columns: 1fr; }
+      .cmd-list, .step-note, .step-warn, .step-more { margin-left: 0; }
+      h1 { font-size: 1.65rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="clean-page">
+    <nav class="top-links" aria-label="Breadcrumb">
+      <div>
+        <a href="../index.html">&larr; Home</a>
+        &nbsp;&rsaquo;&nbsp;
+        <a href="index.html">Q&amp;A</a>
+        &nbsp;&rsaquo;&nbsp;
+        <span style="color:var(--text);">How to publish a static website?</span>
+      </div>
+      <button type="button" class="theme-link" onclick="toggleTheme()" title="Toggle Light/Dark Theme">🌓 Theme</button>
+    </nav>
+
+    <h1>How to publish a static website?</h1>
+    <p class="subtitle">
+      Your domain's GoDaddy <code>A</code> record points to your Ubuntu VPS IP. Type your details below and work through each block top to bottom.
+    </p>
+
+    <!-- Live Inputs -->
+    <section class="inputs-bar" aria-label="Command parameters">
+      <div class="field">
+        <label for="in-domain">Domain</label>
+        <input id="in-domain" type="text" value="example.com" placeholder="example.com">
+      </div>
+      <div class="field">
+        <label for="in-ip">VPS IP</label>
+        <input id="in-ip" type="text" value="203.0.113.10" placeholder="203.0.113.10">
+      </div>
+      <div class="field">
+        <label for="in-local">Local Site Folder</label>
+        <input id="in-local" type="text" value="D:\sites\my-static-site" placeholder="D:\sites\my-static-site">
+      </div>
+    </section>
+
+    <!-- Progress Strip -->
+    <div class="progress-row">
+      <span id="progress-label">0 / 5 done</span>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <button type="button" class="reset-btn" id="reset-btn">Reset</button>
+    </div>
+
+    <!-- STEP 1 -->
+    <article class="step-card" data-step="1">
+      <div class="step-head">
+        <input class="step-check" type="checkbox" id="chk-1" data-chk="step1">
+        <span class="step-num">Step 1</span>
+        <label class="step-title" for="chk-1">Pre-flight check on the VPS</label>
+        <span class="where-tag where-vps">VPS SSH</span>
+      </div>
+      <p class="step-note">Confirm native <code>/etc/caddy/caddy.json</code> exists, Node 18+ is installed, Caddy is running, and ports <code>80</code>/<code>443</code> are open.</p>
+      <div class="cmd-list">
+        <div class="cmd-row"><code>ls -la /etc/caddy</code><button type="button" class="cmd-copy">Copy</button></div>
+        <div class="cmd-row"><code>node -v && caddy version</code><button type="button" class="cmd-copy">Copy</button></div>
+        <div class="cmd-row"><code>ufw status</code><button type="button" class="cmd-copy">Copy</button></div>
+        <div class="cmd-row"><code>systemctl status caddy --no-pager</code><button type="button" class="cmd-copy">Copy</button></div>
+      </div>
+      <details class="step-more">
+        <summary>Notes &amp; story links</summary>
+        <div class="step-more-body">
+          Open TCP ports <code>80</code> and <code>443</code> in <strong>both</strong> <code>ufw</code> and your VPS cloud firewall panel.<br>
+          Missing <code>caddy.json</code>? Run <a href="../05-runbooks/bootstrap-caddy-json.html">Bootstrap caddy.json on a Fresh VPS &rarr;</a> first.<br>
+          Why JSON? <a href="../01-the-story/native-json-paradigm.html">Native Caddy JSON</a> &bull; <a href="../01-the-story/why-we-built-tools.html">Why We Built Tools on JSON</a>
+        </div>
+      </details>
+    </article>
+
+    <!-- STEP 2 -->
+    <article class="step-card" data-step="2">
+      <div class="step-head">
+        <input class="step-check" type="checkbox" id="chk-2" data-chk="step2">
+        <span class="step-num">Step 2</span>
+        <label class="step-title" for="chk-2">Smoke probe DNS &amp; HTTPS (zero files)</label>
+        <span class="where-tag where-vps">VPS SSH</span>
+      </div>
+      <p class="step-note">Prove DNS and Let's Encrypt TLS work in memory before touching disk folders or HTML.</p>
+      <div class="cmd-list">
+        <div class="cmd-row"><code id="cmd-probe">npx caddy-subdomain probe example.com</code><button type="button" class="cmd-copy">Copy</button></div>
+        <div class="cmd-row"><code id="cmd-dig">dig +short example.com @8.8.8.8</code><button type="button" class="cmd-copy">Copy</button></div>
+      </div>
+      <details class="step-more">
+        <summary>Notes &amp; story links</summary>
+        <div class="step-more-body">
+          Open <a id="link-probe" href="https://example.com" target="_blank" rel="noopener">https://example.com</a> — once you see a padlock and <code>200 OK</code>, DNS and TLS are proven.<br>
+          Read more: <a href="../04-lifecycle-and-models/stage1-smoke-probe.html">Stage 1: Smoke Probe</a> &bull; <a href="../03-the-toolchain/caddy-subdomain.html">caddy-subdomain</a>
+        </div>
+      </details>
+    </article>
+
+    <!-- STEP 3 -->
+    <article class="step-card" data-step="3">
+      <div class="step-head">
+        <input class="step-check" type="checkbox" id="chk-3" data-chk="step3">
+        <span class="step-num">Step 3</span>
+        <label class="step-title" for="chk-3">Create folder &amp; wire Caddy file_server</label>
+        <span class="where-tag where-vps">VPS SSH</span>
+      </div>
+      <p class="step-note">Creates <code id="txt-root">/usr/share/example.com</code>, backs up <code>caddy.json.bak.*</code>, replaces the probe route, and hot-reloads Caddy.</p>
+      <div class="cmd-list">
+        <div class="cmd-row"><code id="cmd-init">npx caddy-fileserver init example.com --force</code><button type="button" class="cmd-copy">Copy</button></div>
+      </div>
+      <p class="step-warn">⚠ Run this <strong>before</strong> uploading your real site — <code>--force</code> overwrites <code>index.html</code> with a starter template.</p>
+      <details class="step-more">
+        <summary>3 gotchas &amp; story links</summary>
+        <div class="step-more-body">
+          <ul>
+            <li><strong>Pass <code>--force</code> after Step 2:</strong> CLI <code>force</code> defaults to <code>false</code>, so omitting it errors when a route already exists.</li>
+            <li><strong>Run before uploading:</strong> <code>--force</code> sets <code>overwrite: true</code> for the starter <code>index.html</code>.</li>
+            <li><strong>Single host only:</strong> <code>buildStaticRoute()</code> adds <code>[domain]</code> only. Add <code>www.</code> manually in <code>match[0].host</code> if needed (or use the <a href="../05-runbooks/godaddy-domain-to-live-site.html">interactive JSON generator</a>).</li>
+          </ul>
+          Read more: <a href="../04-lifecycle-and-models/stage2-static-fileserver.html">Stage 2: Static File Server</a> &bull; <a href="../03-the-toolchain/caddy-fileserver.html">caddy-fileserver</a> &bull; <a href="../02-caddy-internals/static-fileserver.html">Caddy file_server Handler</a>
+        </div>
+      </details>
+    </article>
+
+    <!-- STEP 4 -->
+    <article class="step-card" data-step="4">
+      <div class="step-head">
+        <input class="step-check" type="checkbox" id="chk-4" data-chk="step4">
+        <span class="step-num">Step 4</span>
+        <label class="step-title" for="chk-4">Upload your site files &amp; set read permissions</label>
+        <span class="where-tag where-win">Windows &rarr; VPS</span>
+      </div>
+      <p class="step-note">Copy only web files (skip drafts like <code>README.txt</code>). No Caddy reload is needed for static file updates.</p>
+      <div class="cmd-list">
+        <span class="cmd-sublabel">Local Windows PowerShell (not inside SSH):</span>
+        <div class="cmd-row"><code id="cmd-scp-html">scp D:\sites\my-static-site\*.html root@203.0.113.10:/usr/share/example.com/</code><button type="button" class="cmd-copy">Copy</button></div>
+        <div class="cmd-row"><code id="cmd-scp-assets">scp -r D:\sites\my-static-site\assets root@203.0.113.10:/usr/share/example.com/</code><button type="button" class="cmd-copy">Copy</button></div>
+        <span class="cmd-sublabel">Back on VPS SSH:</span>
+        <div class="cmd-row"><code id="cmd-chmod">chmod -R a+rX /usr/share/example.com</code><button type="button" class="cmd-copy">Copy</button></div>
+        <div class="cmd-row"><code id="cmd-ls">ls -la /usr/share/example.com</code><button type="button" class="cmd-copy">Copy</button></div>
+      </div>
+    </article>
+
+    <!-- STEP 5 -->
+    <article class="step-card" data-step="5">
+      <div class="step-head">
+        <input class="step-check" type="checkbox" id="chk-5" data-chk="step5">
+        <span class="step-num">Step 5</span>
+        <label class="step-title" for="chk-5">Verify route, disk alignment &amp; live HTTPS</label>
+        <span class="where-tag where-web">VPS + Browser</span>
+      </div>
+      <p class="step-note">Expect <code>HTTP/2 200</code>, <code>server: Caddy</code>, and <code>content-type: text/html; charset=utf-8</code>.</p>
+      <div class="cmd-list">
+        <div class="cmd-row"><code id="cmd-check">npx caddy-fileserver check example.com</code><button type="button" class="cmd-copy">Copy</button></div>
+        <div class="cmd-row"><code id="cmd-cli">npx caddy-cli -d example.com</code><button type="button" class="cmd-copy">Copy</button></div>
+        <div class="cmd-row"><code id="cmd-curl">curl -I https://example.com</code><button type="button" class="cmd-copy">Copy</button></div>
+        <div class="cmd-row"><code id="cmd-inspect">npx vps-domain-inspect example.com</code><button type="button" class="cmd-copy">Copy</button></div>
+      </div>
+      <details class="step-more">
+        <summary>Browser checklist, rollback &amp; next stage</summary>
+        <div class="step-more-body">
+          Open <a id="link-live" href="https://example.com" target="_blank" rel="noopener">https://example.com</a> and check pages, CSS/images, mobile menu, and GoDaddy auto-renew.<br>
+          Always reload with <code>caddy reload --config /etc/caddy/caddy.json</code> (never <code>systemctl restart caddy</code>).<br>
+          Need rollback? <a href="../05-runbooks/disaster-recovery-backups.html">Atomic Backups &amp; Recovery</a> &bull; Adding a Node API later? <a href="../04-lifecycle-and-models/stage3-dynamic-backend.html">Stage 3: Dynamic Node Backend</a>
+        </div>
+      </details>
+    </article>
+
+    <div class="footer-note">
+      <a href="index.html">&larr; Back to Q&amp;A</a>
+      <a href="../05-runbooks/godaddy-domain-to-live-site.html">Full Runbook (with www. JSON builder) &rarr;</a>
+    </div>
+  </main>
+
+  <script src="../js/main.js"></script>
+  <script>
+    (function () {
+      const STORE_KEY = 'caddy-qa-static-v1';
+      const inDomain = document.getElementById('in-domain');
+      const inIp = document.getElementById('in-ip');
+      const inLocal = document.getElementById('in-local');
+      const checks = Array.from(document.querySelectorAll('input[data-chk]'));
+      const progressLabel = document.getElementById('progress-label');
+      const progressFill = document.getElementById('progress-fill');
+      const resetBtn = document.getElementById('reset-btn');
+
+      function loadState() {
+        try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; }
+      }
+
+      function saveState() {
+        const done = {};
+        checks.forEach((c) => { done[c.dataset.chk] = c.checked; });
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify({
+            domain: inDomain.value,
+            ip: inIp.value,
+            local: inLocal.value,
+            done
+          }));
+        } catch {}
+      }
+
+      function clean(val, fallback) {
+        const v = (val || '').trim();
+        return v || fallback;
+      }
+
+      function renderCommands() {
+        const domain = clean(inDomain.value, 'example.com').replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+        const ip = clean(inIp.value, '203.0.113.10');
+        const local = clean(inLocal.value, 'D:\\sites\\my-static-site').replace(/[\\\/]+$/, '');
+        const root = `/usr/share/${domain}`;
+        const url = `https://${domain}`;
+
+        document.getElementById('cmd-probe').textContent = `npx caddy-subdomain probe ${domain}`;
+        document.getElementById('cmd-dig').textContent = `dig +short ${domain} @8.8.8.8`;
+        document.getElementById('txt-root').textContent = root;
+        document.getElementById('cmd-init').textContent = `npx caddy-fileserver init ${domain} --force`;
+        document.getElementById('cmd-scp-html').textContent = `scp ${local}\\*.html root@${ip}:${root}/`;
+        document.getElementById('cmd-scp-assets').textContent = `scp -r ${local}\\assets root@${ip}:${root}/`;
+        document.getElementById('cmd-chmod').textContent = `chmod -R a+rX ${root}`;
+        document.getElementById('cmd-ls').textContent = `ls -la ${root}`;
+        document.getElementById('cmd-check').textContent = `npx caddy-fileserver check ${domain}`;
+        document.getElementById('cmd-cli').textContent = `npx caddy-cli -d ${domain}`;
+        document.getElementById('cmd-curl').textContent = `curl -I ${url}`;
+        document.getElementById('cmd-inspect').textContent = `npx vps-domain-inspect ${domain}`;
+
+        ['link-probe', 'link-live'].forEach((id) => {
+          const a = document.getElementById(id);
+          a.href = url;
+          a.textContent = url;
+        });
+      }
+
+      function renderProgress() {
+        let doneCount = 0;
+        checks.forEach((c) => {
+          const card = c.closest('.step-card');
+          card.classList.toggle('is-done', c.checked);
+          if (c.checked) doneCount++;
+        });
+        progressLabel.textContent = `${doneCount} / ${checks.length} done`;
+        progressFill.style.width = `${(doneCount / checks.length) * 100}%`;
+      }
+
+      async function copyCommand(text, btn) {
+        let ok = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = false; }
+        }
+        if (!ok) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try { ok = document.execCommand('copy'); } catch { ok = false; }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.label || 'Copy';
+        btn.textContent = ok ? '✓ Copied' : 'Select';
+        btn.classList.toggle('copied', ok);
+        clearTimeout(btn._timer);
+        btn._timer = setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('copied');
+        }, 1600);
+      }
+
+      document.querySelectorAll('.cmd-copy').forEach((btn) => {
+        btn.dataset.label = btn.textContent;
+        btn.addEventListener('click', () => {
+          const code = btn.closest('.cmd-row').querySelector('code');
+          copyCommand(code.textContent, btn);
+        });
+      });
+
+      const saved = loadState();
+      if (saved.domain) inDomain.value = saved.domain;
+      if (saved.ip) inIp.value = saved.ip;
+      if (saved.local) inLocal.value = saved.local;
+      if (saved.done) {
+        checks.forEach((c) => { c.checked = Boolean(saved.done[c.dataset.chk]); });
+      }
+
+      [inDomain, inIp, inLocal].forEach((el) => {
+        el.addEventListener('input', () => {
+          renderCommands();
+          saveState();
+        });
+      });
+
+      checks.forEach((c) => {
+        c.addEventListener('change', () => {
+          renderProgress();
+          saveState();
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        checks.forEach((c) => { c.checked = false; });
+        renderProgress();
+        saveState();
+      });
+
+      renderCommands();
+      renderProgress();
+    })();
+  </script>
+</body>
+</html>

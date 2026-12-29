@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Questions &amp; Answers (Q&amp;A) — Caddy Knowledge Base</title>
+  <meta name="description" content="Clean, distraction-free Q&amp;A shortcuts into the KeshavSoft Caddy Knowledge Base.">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>❓</text></svg>">
+  <style>
+    main.clean-page {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.75rem 2rem 5rem;
+    }
+    .top-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .top-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .top-links a:hover {
+      color: var(--primary);
+    }
+    .theme-link {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+    .theme-link:hover {
+      color: var(--primary);
+    }
+    @media (max-width: 640px) {
+      main.clean-page { padding: 1.25rem 1rem 3.5rem; }
+      h1 { font-size: 1.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="clean-page">
+    <nav class="top-links" aria-label="Breadcrumb">
+      <div>
+        <a href="../index.html">&larr; Home</a>
+        &nbsp;&rsaquo;&nbsp;
+        <span style="color:var(--text);">Q&amp;A</span>
+      </div>
+      <button type="button" class="theme-link" onclick="toggleTheme()" title="Toggle Light/Dark Theme">🌓 Theme</button>
+    </nav>
+
+    <h1>Questions &amp; Answers (Q&amp;A)</h1>
+    <p class="lead">
+      Clean, full-width answers with no sidebar or header clutter. All handbook chapters stay untouched — start with a question here and click through whenever you want deeper detail.
+    </p>
+
+    <a href="how-to-publish-static-website.html" class="card card-interactive" style="display:block; text-decoration:none; color:inherit; border-color:var(--primary); background:linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(20, 184, 166, 0.06));">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.4rem;">
+        <span class="badge badge-teal">Featured Question</span>
+        <span style="font-size:0.8rem; font-family:var(--font-mono); color:var(--primary);">Read Full Story &rarr;</span>
+      </div>
+      <h2 style="margin:0.25rem 0 0.5rem; border:none; padding:0; font-size:1.35rem;">Q: How to publish a static website?</h2>
+      <p style="font-size:0.94rem; color:var(--text-muted); margin-bottom:0;">
+        I bought a domain and pointed its <code>A</code> record to my Ubuntu VPS IP. What are the exact steps, <code>npx</code> commands, gotchas, and upload instructions to make my HTML/CSS/JS site live over HTTPS with Caddy?
+      </p>
+    </a>
+
+    <h2><span>⚡</span> Other Quick Questions</h2>
+    <div class="grid-2">
+      <a href="../05-runbooks/bootstrap-caddy-json.html" class="card card-interactive" style="text-decoration:none; color:inherit;">
+        <h3 style="margin:0 0 0.4rem; color:var(--text);">Q: My fresh VPS only has <code>Caddyfile</code> — where is <code>caddy.json</code>?</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0;">
+          One-time conversion and reboot-safe <code>systemd</code> override so all KeshavSoft CLI tools work.
+        </p>
+      </a>
+
+      <a href="../04-lifecycle-and-models/stage1-smoke-probe.html" class="card card-interactive" style="text-decoration:none; color:inherit;">
+        <h3 style="margin:0 0 0.4rem; color:var(--text);">Q: How do I verify DNS &amp; HTTPS before uploading files?</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0;">
+          Use <code>npx caddy-subdomain probe &lt;domain&gt;</code> for a zero-disk, zero-port <code>200 OK</code> smoke test.
+        </p>
+      </a>
+
+      <a href="../05-runbooks/disaster-recovery-backups.html" class="card card-interactive" style="text-decoration:none; color:inherit;">
+        <h3 style="margin:0 0 0.4rem; color:var(--text);">Q: How do I roll back if a Caddy change breaks?</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0;">
+          Restore the latest timestamped <code>/etc/caddy/caddy.json.bak.*</code> backup and hot-reload without restarting.
+        </p>
+      </a>
+
+      <a href="../05-runbooks/troubleshooting-502-and-ports.html" class="card card-interactive" style="text-decoration:none; color:inherit;">
+        <h3 style="margin:0 0 0.4rem; color:var(--text);">Q: Why am I seeing 502 Bad Gateway or port conflicts?</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0;">
+          Diagnose upstream port binding, backend status, and inspect live routes with <code>npx caddy-cli -p</code>.
+        </p>
+      </a>
+    </div>
+  </main>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>
