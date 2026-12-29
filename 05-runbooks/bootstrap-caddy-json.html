@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Runbook: Bootstrap caddy.json on a Fresh Ubuntu VPS — Caddy Knowledge Base</title>
+  <meta name="description" content="Convert a fresh Ubuntu VPS Caddyfile setup to native /etc/caddy/caddy.json so caddy-cli, caddy-subdomain, and caddy-fileserver work seamlessly across reboots.">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧱</text></svg>">
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <a href="../index.html" class="brand">
+      <span class="brand-icon">🛡️</span>
+      <div>
+        <span class="brand-title">Caddy Knowledge Base</span>
+        <span class="brand-badge">Master Suite</span>
+      </div>
+    </a>
+    <div class="header-actions">
+      <input type="text" id="doc-search" class="search-input" placeholder="Search knowledge..." oninput="filterContent(this.value)">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Theme">🌓 Theme</button>
+      <a href="https://github.com/keshavsoft/caddy-knowledge" target="_blank" rel="noopener" class="btn-link">GitHub ↗</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-section-title">Overview</div>
+      <ul class="sidebar-nav">
+        <li><a href="../index.html">🏠 Knowledge Base Home</a></li>
+      </ul>
+
+      <div class="sidebar-section-title">01 The Story &amp; Paradigms</div>
+      <ul class="sidebar-nav">
+        <li><a href="../01-the-story/index.html">📖 The Dual Paradigms Overview</a></li>
+        <li><a href="../01-the-story/caddyfile-adapter.html">📄 Paradigm 1: Caddyfile Adapter</a></li>
+        <li><a href="../01-the-story/native-json-paradigm.html">⚙️ Paradigm 2: Native Caddy JSON</a></li>
+        <li><a href="../01-the-story/why-we-built-tools.html">🛠️ Why We Built Tools on JSON</a></li>
+      </ul>
+
+      <div class="sidebar-section-title">02 Caddy Internals</div>
+      <ul class="sidebar-nav">
+        <li><a href="../02-caddy-internals/index.html">🗺️ Upstream Architecture Map</a></li>
+        <li><a href="../02-caddy-internals/json-ast-hierarchy.html">🌳 JSON AST Route Anatomy</a></li>
+        <li><a href="../02-caddy-internals/reverse-proxy-and-ws.html">🔄 Reverse Proxy &amp; WebSockets</a></li>
+        <li><a href="../02-caddy-internals/static-fileserver.html">📁 Static File Server Handler</a></li>
+        <li><a href="../02-caddy-internals/admin-api-and-reloads.html">⚡ Zero-Downtime Reloads vs Systemd</a></li>
+      </ul>
+
+      <div class="sidebar-section-title">03 The KeshavSoft Toolchain</div>
+      <ul class="sidebar-nav">
+        <li><a href="../03-the-toolchain/index.html">🧩 Toolchain Synergy Overview</a></li>
+        <li><a href="../03-the-toolchain/caddy-cli.html">🔍 caddy-cli (Fleet Inspector)</a></li>
+        <li><a href="../03-the-toolchain/caddy-template.html">📐 caddy-template (Route ASTs)</a></li>
+        <li><a href="../03-the-toolchain/caddy-subdomain.html">🚀 caddy-subdomain (Smoke Probes)</a></li>
+        <li><a href="../03-the-toolchain/caddy-fileserver.html">📂 caddy-fileserver (Ubuntu Bridge)</a></li>
+      </ul>
+
+      <div class="sidebar-section-title">04 Lifecycle &amp; Models</div>
+      <ul class="sidebar-nav">
+        <li><a href="../04-lifecycle-and-models/index.html">🧭 3-Stage Maturity Model</a></li>
+        <li><a href="../04-lifecycle-and-models/stage1-smoke-probe.html">1️⃣ Stage 1: Smoke Probe</a></li>
+        <li><a href="../04-lifecycle-and-models/stage2-static-fileserver.html">2️⃣ Stage 2: Static File Server</a></li>
+        <li><a href="../04-lifecycle-and-models/stage3-dynamic-backend.html">3️⃣ Stage 3: Dynamic Node Backend</a></li>
+        <li><a href="../04-lifecycle-and-models/case-study-appointment.html">🏥 Case Study: appointment-notifier</a></li>
+      </ul>
+
+      <div class="sidebar-section-title">05 Operator Runbooks</div>
+      <ul class="sidebar-nav">
+        <li><a href="index.html">📋 Runbook Index</a></li>
+        <li><a href="godaddy-domain-to-live-site.html">🌐 GoDaddy Domain &rarr; Live Site</a></li>
+        <li><a href="bootstrap-caddy-json.html" class="active">🧱 Bootstrap caddy.json on Fresh VPS</a></li>
+        <li><a href="subdomain-to-fileserver.html">🚀 Promote call.keshavsoft.com</a></li>
+        <li><a href="disaster-recovery-backups.html">💾 Atomic Backups &amp; Recovery</a></li>
+        <li><a href="troubleshooting-502-and-ports.html">🚨 502 Bad Gateway &amp; Port Conflicts</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <div class="breadcrumbs">
+        <a href="../index.html">Home</a> &rsaquo;
+        <a href="index.html">05 Operator Runbooks</a> &rsaquo;
+        <span class="current">Bootstrap caddy.json</span>
+      </div>
+
+      <h1>Runbook: Bootstrap <code>/etc/caddy/caddy.json</code> on a Fresh VPS</h1>
+      <p class="lead">
+        Fresh Ubuntu installations ship with <code>/etc/caddy/Caddyfile</code> only. Run this one-time migration before using <code>caddy-cli</code>, <code>caddy-subdomain</code>, or <code>caddy-fileserver</code> on a new server.
+      </p>
+
+      <div class="card">
+        <h2 style="margin-top:0;">1. Check What Caddy Is Currently Running</h2>
+        <pre><code id="b-check">ls -la /etc/caddy
+systemctl cat caddy | grep -E "ExecStart|ExecReload"
+caddy version</code><button type="button" class="copy-btn" onclick="copyText(document.getElementById('b-check').textContent, this)">Copy</button></pre>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0;">
+          If <code>/etc/caddy/caddy.json</code> already exists and <code>ExecStart</code> references it, skip this runbook and go straight to <a href="godaddy-domain-to-live-site.html" style="color:var(--primary); font-weight:600;">GoDaddy Domain &rarr; Live Site</a>.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">2. Generate Native <code>caddy.json</code> (Option A or B)</h2>
+        <h3>Option A — Adapt your existing <code>/etc/caddy/Caddyfile</code></h3>
+        <pre><code id="b-adapt">sudo caddy adapt --config /etc/caddy/Caddyfile --pretty > /etc/caddy/caddy.json
+sudo caddy validate --config /etc/caddy/caddy.json</code><button type="button" class="copy-btn" onclick="copyText(document.getElementById('b-adapt').textContent, this)">Copy</button></pre>
+
+        <h3>Option B — Clean minimal JSON starter (brand-new VPS with no sites yet)</h3>
+        <pre><code id="b-starter">cat &lt;&lt;'EOF' | sudo tee /etc/caddy/caddy.json &gt; /dev/null
+{
+  "apps": {
+    "http": {
+      "servers": {
+        "srv0": {
+          "listen": [":443"],
+          "routes": []
+        },
+        "srv1": {
+          "listen": [":80"],
+          "routes": [
+            {
+              "handle": [
+                { "handler": "vars", "root": "/usr/share/caddy" },
+                { "handler": "file_server", "hide": ["/etc/caddy/Caddyfile"] }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
+EOF
+sudo caddy validate --config /etc/caddy/caddy.json</code><button type="button" class="copy-btn" onclick="copyText(document.getElementById('b-starter').textContent, this)">Copy</button></pre>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">3. Point <code>systemd</code> at <code>caddy.json</code> So Reboots Keep It</h2>
+        <p style="font-size:0.9rem; color:var(--text-muted);">
+          Otherwise the next reboot falls back to <code>/etc/caddy/Caddyfile</code> and your routes added by <code>caddy-subdomain</code> or <code>caddy-fileserver</code> appear to vanish. Run:
+        </p>
+        <pre><code id="b-edit">sudo systemctl edit caddy</code><button type="button" class="copy-btn" onclick="copyText(document.getElementById('b-edit').textContent, this)">Copy</button></pre>
+        <p style="font-size:0.88rem; color:var(--text-muted);">Paste this override block inside the editor and save:</p>
+        <pre><code id="b-override">[Service]
+ExecStart=
+ExecStart=/usr/bin/caddy run --environ --config /etc/caddy/caddy.json
+ExecReload=
+ExecReload=/usr/bin/caddy reload --config /etc/caddy/caddy.json --force</code><button type="button" class="copy-btn" onclick="copyText(document.getElementById('b-override').textContent, this)">Copy</button></pre>
+        <p style="font-size:0.88rem; color:var(--text-muted);">Reload systemd, restart Caddy once to switch from Caddyfile to JSON, and verify:</p>
+        <pre><code id="b-apply">sudo systemctl daemon-reload
+sudo systemctl restart caddy
+sudo systemctl status caddy --no-pager
+npx caddy-cli</code><button type="button" class="copy-btn" onclick="copyText(document.getElementById('b-apply').textContent, this)">Copy</button></pre>
+
+        <div class="callout callout-warning" style="margin-top:1rem; margin-bottom:0;">
+          <div class="callout-title">Note: Check Binary Path &amp; Permissions</div>
+          Verify Caddy's binary path with <code>which caddy</code> (usually <code>/usr/bin/caddy</code>) and ensure <code>/etc/caddy/caddy.json</code> is readable by the <code>caddy</code> user: <code>sudo chmod 644 /etc/caddy/caddy.json</code>.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">4. Confirm Node.js &amp; Firewall Readiness</h2>
+        <pre><code id="b-ready">node -v
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw status</code><button type="button" class="copy-btn" onclick="copyText(document.getElementById('b-ready').textContent, this)">Copy</button></pre>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0;">
+          Also verify ports <code>80</code> and <code>443</code> are allowed in your VPS provider's external Firewall panel. Once done, continue with <a href="godaddy-domain-to-live-site.html" style="color:var(--primary); font-weight:700;">GoDaddy Domain &rarr; Live Static Site &rarr;</a>.
+        </p>
+      </div>
+
+      <div class="doc-footer-nav">
+        <a href="godaddy-domain-to-live-site.html" class="doc-footer-btn">
+          <span class="label">&larr; Previous</span>
+          <span class="title">GoDaddy Domain &rarr; Live Site</span>
+        </a>
+        <a href="subdomain-to-fileserver.html" class="doc-footer-btn" style="text-align:right;">
+          <span class="label">Next &rarr;</span>
+          <span class="title">Promote call.keshavsoft.com</span>
+        </a>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

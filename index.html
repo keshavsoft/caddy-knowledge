@@ -23,7 +23,7 @@
     <div class="header-actions">
       <input type="text" id="doc-search" class="search-input" placeholder="Search knowledge..." oninput="filterContent(this.value)">
       <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Theme">🌓 Theme</button>
-      <a href="https://github.com/keshavsoft/caddy-knowledge" target="_blank" class="btn-link">GitHub ↗</a>
+      <a href="https://github.com/keshavsoft/caddy-knowledge" target="_blank" rel="noopener" class="btn-link">GitHub ↗</a>
     </div>
   </header>
 
@@ -37,7 +37,7 @@
         <li><a href="index.html" class="active">🏠 Knowledge Base Home</a></li>
       </ul>
 
-      <div class="sidebar-section-title">01 The Story & Paradigms</div>
+      <div class="sidebar-section-title">01 The Story &amp; Paradigms</div>
       <ul class="sidebar-nav">
         <li><a href="01-the-story/index.html">📖 The Dual Paradigms Overview</a></li>
         <li><a href="01-the-story/caddyfile-adapter.html">📄 Paradigm 1: Caddyfile Adapter</a></li>
@@ -49,7 +49,7 @@
       <ul class="sidebar-nav">
         <li><a href="02-caddy-internals/index.html">🗺️ Upstream Architecture Map</a></li>
         <li><a href="02-caddy-internals/json-ast-hierarchy.html">🌳 JSON AST Route Anatomy</a></li>
-        <li><a href="02-caddy-internals/reverse-proxy-and-ws.html">🔄 Reverse Proxy & WebSockets</a></li>
+        <li><a href="02-caddy-internals/reverse-proxy-and-ws.html">🔄 Reverse Proxy &amp; WebSockets</a></li>
         <li><a href="02-caddy-internals/static-fileserver.html">📁 Static File Server Handler</a></li>
         <li><a href="02-caddy-internals/admin-api-and-reloads.html">⚡ Zero-Downtime Reloads vs Systemd</a></li>
       </ul>
@@ -63,7 +63,7 @@
         <li><a href="03-the-toolchain/caddy-fileserver.html">📂 caddy-fileserver (Ubuntu Bridge)</a></li>
       </ul>
 
-      <div class="sidebar-section-title">04 Lifecycle & Models</div>
+      <div class="sidebar-section-title">04 Lifecycle &amp; Models</div>
       <ul class="sidebar-nav">
         <li><a href="04-lifecycle-and-models/index.html">🧭 3-Stage Maturity Model</a></li>
         <li><a href="04-lifecycle-and-models/stage1-smoke-probe.html">1️⃣ Stage 1: Smoke Probe</a></li>
@@ -75,9 +75,11 @@
       <div class="sidebar-section-title">05 Operator Runbooks</div>
       <ul class="sidebar-nav">
         <li><a href="05-runbooks/index.html">📋 Runbook Index</a></li>
+        <li><a href="05-runbooks/godaddy-domain-to-live-site.html">🌐 GoDaddy Domain &rarr; Live Site</a></li>
+        <li><a href="05-runbooks/bootstrap-caddy-json.html">🧱 Bootstrap caddy.json on Fresh VPS</a></li>
         <li><a href="05-runbooks/subdomain-to-fileserver.html">🚀 Promote call.keshavsoft.com</a></li>
-        <li><a href="05-runbooks/disaster-recovery-backups.html">💾 Atomic Backups & Recovery</a></li>
-        <li><a href="05-runbooks/troubleshooting-502-and-ports.html">🚨 502 Bad Gateway & Port Conflicts</a></li>
+        <li><a href="05-runbooks/disaster-recovery-backups.html">💾 Atomic Backups &amp; Recovery</a></li>
+        <li><a href="05-runbooks/troubleshooting-502-and-ports.html">🚨 502 Bad Gateway &amp; Port Conflicts</a></li>
       </ul>
     </aside>
 
@@ -94,17 +96,28 @@
         <div class="upstream-banner-text">
           <strong>Official Caddy Architecture:</strong> We link directly to official Caddy ground truth. The Caddyfile is an adapter; native JSON is the single source of truth.
         </div>
-        <a href="https://caddyserver.com/docs/getting-started#the-caddyfile-is-an-adapter" target="_blank" class="upstream-banner-link">caddyserver.com/docs/getting-started ↗</a>
+        <a href="https://caddyserver.com/docs/getting-started#the-caddyfile-is-an-adapter" target="_blank" rel="noopener" class="upstream-banner-link">caddyserver.com/docs/getting-started ↗</a>
       </div>
 
-      <!-- Quick Action Alert -->
-      <div class="card" style="border: 1px solid var(--primary); background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(129, 140, 248, 0.08));">
-        <div style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:var(--primary); font-family:var(--font-mono); margin-bottom:0.25rem;">Live VPS Operator Task</div>
-        <h3 style="margin: 0 0 0.5rem 0; font-size:1.15rem;">Promoting <code>call.keshavsoft.com</code> to Static File Server</h3>
-        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
-          Step-by-step interactive instructions with copy-ready commands to inspect Caddy JSON and establish <code>/usr/share/call.keshavsoft.com</code>.
-        </p>
-        <a href="05-runbooks/subdomain-to-fileserver.html" style="background:var(--primary); color:#030712; padding:0.5rem 1rem; border-radius:6px; font-weight:700; text-decoration:none; font-size:0.88rem; display:inline-flex; align-items:center; gap:0.4rem;">Open Runbook &rarr;</a>
+      <!-- Featured Live Operator Tasks -->
+      <div class="grid-2">
+        <div class="card" style="border: 1px solid var(--teal); background: linear-gradient(135deg, rgba(20, 184, 166, 0.08), rgba(56, 189, 248, 0.08)); margin-bottom:0;">
+          <div style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:var(--teal); font-family:var(--font-mono); margin-bottom:0.25rem;">New Interactive Runbook</div>
+          <h3 style="margin: 0 0 0.5rem 0; font-size:1.15rem;">GoDaddy Domain &rarr; Live Static Site</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+            End-to-end command builder covering Stage 0 pre-flight, smoke probe, <code>caddy-fileserver init --force</code>, Windows <code>scp</code> upload, and live HTTPS audit.
+          </p>
+          <a href="05-runbooks/godaddy-domain-to-live-site.html" style="background:var(--teal); color:#030712; padding:0.5rem 1rem; border-radius:6px; font-weight:700; text-decoration:none; font-size:0.88rem; display:inline-flex; align-items:center; gap:0.4rem;">Launch Builder &rarr;</a>
+        </div>
+
+        <div class="card" style="border: 1px solid var(--primary); background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(129, 140, 248, 0.08)); margin-bottom:0;">
+          <div style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:var(--primary); font-family:var(--font-mono); margin-bottom:0.25rem;">Live VPS Operator Task</div>
+          <h3 style="margin: 0 0 0.5rem 0; font-size:1.15rem;">Promoting <code>call.keshavsoft.com</code> to Static File Server</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Step-by-step instructions with copy-ready commands to inspect Caddy JSON and establish <code>/usr/share/call.keshavsoft.com</code>.
+          </p>
+          <a href="05-runbooks/subdomain-to-fileserver.html" style="background:var(--primary); color:#030712; padding:0.5rem 1rem; border-radius:6px; font-weight:700; text-decoration:none; font-size:0.88rem; display:inline-flex; align-items:center; gap:0.4rem;">Open Runbook &rarr;</a>
+        </div>
       </div>
 
       <!-- SECTION 1: THE CORE STORY & DUAL PARADIGMS -->
@@ -159,10 +172,10 @@
           <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
             Level-1 smoke test probe engine. Verifies GoDaddy DNS and Let's Encrypt TLS with an in-memory <code>static_response</code> handler before allocating backend ports.
           </p>
-          <pre><code>npx caddy-subdomain probe call.keshavsoft.com</code><button class="copy-btn" onclick="copyText('npx caddy-subdomain probe call.keshavsoft.com', this)">Copy</button></pre>
+          <pre><code>npx caddy-subdomain probe call.keshavsoft.com</code><button type="button" class="copy-btn" onclick="copyText('npx caddy-subdomain probe call.keshavsoft.com', this)">Copy</button></pre>
           <div style="display:flex; gap:0.75rem; font-size:0.82rem;">
             <a href="03-the-toolchain/caddy-subdomain.html" style="color:var(--primary); font-weight:600; text-decoration:none;">Handbook Chapter &rarr;</a>
-            <a href="https://github.com/keshavsoft/caddy-subdomain" target="_blank" style="color:var(--text-muted); text-decoration:none;">GitHub ↗</a>
+            <a href="https://github.com/keshavsoft/caddy-subdomain" target="_blank" rel="noopener" style="color:var(--text-muted); text-decoration:none;">GitHub ↗</a>
           </div>
         </div>
 
@@ -175,10 +188,10 @@
           <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
             Bridges Caddy TLS (:443) to Ubuntu filesystem (<code>/usr/share/...</code>). Creates document roots, responsive starter HTML, and wires native <code>file_server</code> routes.
           </p>
-          <pre><code>npx caddy-fileserver init call.keshavsoft.com</code><button class="copy-btn" onclick="copyText('npx caddy-fileserver init call.keshavsoft.com', this)">Copy</button></pre>
+          <pre><code>npx caddy-fileserver init call.keshavsoft.com --force</code><button type="button" class="copy-btn" onclick="copyText('npx caddy-fileserver init call.keshavsoft.com --force', this)">Copy</button></pre>
           <div style="display:flex; gap:0.75rem; font-size:0.82rem;">
             <a href="03-the-toolchain/caddy-fileserver.html" style="color:var(--teal); font-weight:600; text-decoration:none;">Handbook Chapter &rarr;</a>
-            <a href="https://github.com/keshavsoft/caddy-fileserver" target="_blank" style="color:var(--text-muted); text-decoration:none;">GitHub ↗</a>
+            <a href="https://github.com/keshavsoft/caddy-fileserver" target="_blank" rel="noopener" style="color:var(--text-muted); text-decoration:none;">GitHub ↗</a>
           </div>
         </div>
 
@@ -191,10 +204,10 @@
           <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
             Emits battle-tested Caddy JSON route AST blocks for reverse proxies (HTTP/WS), split WebSocket daemons, static sites, and multi-domain aliases.
           </p>
-          <pre><code>npx caddy-template proxy appointment.keshavsoft.com 3000</code><button class="copy-btn" onclick="copyText('npx caddy-template proxy appointment.keshavsoft.com 3000', this)">Copy</button></pre>
+          <pre><code>npx caddy-template proxy appointment.keshavsoft.com 3000</code><button type="button" class="copy-btn" onclick="copyText('npx caddy-template proxy appointment.keshavsoft.com 3000', this)">Copy</button></pre>
           <div style="display:flex; gap:0.75rem; font-size:0.82rem;">
             <a href="03-the-toolchain/caddy-template.html" style="color:var(--secondary); font-weight:600; text-decoration:none;">Handbook Chapter &rarr;</a>
-            <a href="https://github.com/keshavsoft/caddy-template" target="_blank" style="color:var(--text-muted); text-decoration:none;">GitHub ↗</a>
+            <a href="https://github.com/keshavsoft/caddy-template" target="_blank" rel="noopener" style="color:var(--text-muted); text-decoration:none;">GitHub ↗</a>
           </div>
         </div>
 
@@ -207,10 +220,10 @@
           <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
             The Human Lens. Parses live <code>caddy.json</code> to display formatted tables of all active subdomains, upstream dial targets, and occupied ports.
           </p>
-          <pre><code>npx caddy-cli -p</code><button class="copy-btn" onclick="copyText('npx caddy-cli -p', this)">Copy</button></pre>
+          <pre><code>npx caddy-cli -p</code><button type="button" class="copy-btn" onclick="copyText('npx caddy-cli -p', this)">Copy</button></pre>
           <div style="display:flex; gap:0.75rem; font-size:0.82rem;">
             <a href="03-the-toolchain/caddy-cli.html" style="color:var(--primary); font-weight:600; text-decoration:none;">Handbook Chapter &rarr;</a>
-            <a href="https://github.com/keshavsoft/caddy-cli" target="_blank" style="color:var(--text-muted); text-decoration:none;">GitHub ↗</a>
+            <a href="https://github.com/keshavsoft/caddy-cli" target="_blank" rel="noopener" style="color:var(--text-muted); text-decoration:none;">GitHub ↗</a>
           </div>
         </div>
       </div>
@@ -221,7 +234,7 @@
 
       <div class="grid-3">
         <div class="card">
-          <div style="font-weight:700; color:var(--primary); margin-bottom:0.4rem;">01 The Story & Paradigms</div>
+          <div style="font-weight:700; color:var(--primary); margin-bottom:0.4rem;">01 The Story &amp; Paradigms</div>
           <ul style="margin-left:1.25rem; font-size:0.85rem; color:var(--text-muted); line-height:1.7;">
             <li><a href="01-the-story/index.html" style="color:inherit;">The Dual Paradigms Overview</a></li>
             <li><a href="01-the-story/caddyfile-adapter.html" style="color:inherit;">Caddyfile Adapter Limitations</a></li>
@@ -235,7 +248,7 @@
           <ul style="margin-left:1.25rem; font-size:0.85rem; color:var(--text-muted); line-height:1.7;">
             <li><a href="02-caddy-internals/index.html" style="color:inherit;">Upstream Architecture Map</a></li>
             <li><a href="02-caddy-internals/json-ast-hierarchy.html" style="color:inherit;">JSON AST Route Anatomy</a></li>
-            <li><a href="02-caddy-internals/reverse-proxy-and-ws.html" style="color:inherit;">Reverse Proxy & WebSockets</a></li>
+            <li><a href="02-caddy-internals/reverse-proxy-and-ws.html" style="color:inherit;">Reverse Proxy &amp; WebSockets</a></li>
             <li><a href="02-caddy-internals/static-fileserver.html" style="color:inherit;">Static File Server Handler</a></li>
             <li><a href="02-caddy-internals/admin-api-and-reloads.html" style="color:inherit;">Hot Reloads vs Systemd</a></li>
           </ul>
@@ -253,7 +266,7 @@
         </div>
 
         <div class="card">
-          <div style="font-weight:700; color:var(--accent); margin-bottom:0.4rem;">04 Lifecycle & Models</div>
+          <div style="font-weight:700; color:var(--accent); margin-bottom:0.4rem;">04 Lifecycle &amp; Models</div>
           <ul style="margin-left:1.25rem; font-size:0.85rem; color:var(--text-muted); line-height:1.7;">
             <li><a href="04-lifecycle-and-models/index.html" style="color:inherit;">3-Stage Maturity Model</a></li>
             <li><a href="04-lifecycle-and-models/stage1-smoke-probe.html" style="color:inherit;">Stage 1: Smoke Probe</a></li>
@@ -267,19 +280,21 @@
           <div style="font-weight:700; color:var(--warning); margin-bottom:0.4rem;">05 Operator Runbooks</div>
           <ul style="margin-left:1.25rem; font-size:0.85rem; color:var(--text-muted); line-height:1.7;">
             <li><a href="05-runbooks/index.html" style="color:inherit;">Master Runbook Index</a></li>
+            <li><a href="05-runbooks/godaddy-domain-to-live-site.html" style="color:inherit;">GoDaddy Domain &rarr; Live Site</a></li>
+            <li><a href="05-runbooks/bootstrap-caddy-json.html" style="color:inherit;">Bootstrap caddy.json on Fresh VPS</a></li>
             <li><a href="05-runbooks/subdomain-to-fileserver.html" style="color:inherit;">Promote call.keshavsoft.com</a></li>
-            <li><a href="05-runbooks/disaster-recovery-backups.html" style="color:inherit;">Atomic Backups & Recovery</a></li>
-            <li><a href="05-runbooks/troubleshooting-502-and-ports.html" style="color:inherit;">502 Bad Gateway & Port Conflicts</a></li>
+            <li><a href="05-runbooks/disaster-recovery-backups.html" style="color:inherit;">Atomic Backups &amp; Recovery</a></li>
+            <li><a href="05-runbooks/troubleshooting-502-and-ports.html" style="color:inherit;">502 Bad Gateway &amp; Port Conflicts</a></li>
           </ul>
         </div>
 
         <div class="card">
           <div style="font-weight:700; color:var(--text); margin-bottom:0.4rem;">🌐 Ecosystem Portals</div>
           <ul style="margin-left:1.25rem; font-size:0.85rem; color:var(--text-muted); line-height:1.7;">
-            <li><a href="https://keshavsoft.github.io/caddy-hosting/" target="_blank" style="color:inherit;">caddy-hosting (Gateway) ↗</a></li>
-            <li><a href="https://keshavsoft.github.io/caddy-template-knowledge/" target="_blank" style="color:inherit;">caddy-template-knowledge ↗</a></li>
-            <li><a href="https://github.com/keshavsoft/appointment-notifier" target="_blank" style="color:inherit;">appointment-notifier Repo ↗</a></li>
-            <li><a href="https://caddyserver.com/docs/" target="_blank" style="color:inherit;">Official Caddy Docs ↗</a></li>
+            <li><a href="https://keshavsoft.github.io/caddy-hosting/" target="_blank" rel="noopener" style="color:inherit;">caddy-hosting (Gateway) ↗</a></li>
+            <li><a href="https://keshavsoft.github.io/caddy-template-knowledge/" target="_blank" rel="noopener" style="color:inherit;">caddy-template-knowledge ↗</a></li>
+            <li><a href="https://github.com/keshavsoft/appointment-notifier" target="_blank" rel="noopener" style="color:inherit;">appointment-notifier Repo ↗</a></li>
+            <li><a href="https://caddyserver.com/docs/" target="_blank" rel="noopener" style="color:inherit;">Official Caddy Docs ↗</a></li>
           </ul>
         </div>
       </div>
@@ -296,14 +311,24 @@
         </thead>
         <tbody>
           <tr>
-            <td><strong>Verify GoDaddy DNS & SSL</strong></td>
+            <td><strong>Fresh VPS missing <code>caddy.json</code></strong></td>
+            <td><code>caddy adapt --config /etc/caddy/Caddyfile --pretty &gt; /etc/caddy/caddy.json</code></td>
+            <td><a href="05-runbooks/bootstrap-caddy-json.html">Bootstrap Runbook</a></td>
+          </tr>
+          <tr>
+            <td><strong>Publish GoDaddy root domain (static)</strong></td>
+            <td><code>probe</code> &rarr; <code>init --force</code> &rarr; <code>scp</code> &rarr; <code>check</code></td>
+            <td><a href="05-runbooks/godaddy-domain-to-live-site.html">End-to-End Runbook</a></td>
+          </tr>
+          <tr>
+            <td><strong>Verify GoDaddy DNS &amp; SSL</strong></td>
             <td><code>npx caddy-subdomain probe &lt;domain&gt;</code></td>
             <td><code>static_response (200 OK)</code></td>
           </tr>
           <tr>
             <td><strong>Host static site / SPA / docs</strong></td>
-            <td><code>npx caddy-fileserver init &lt;domain&gt;</code></td>
-            <td><code>vars.root + file_server</code></td>
+            <td><code>npx caddy-fileserver init &lt;domain&gt; --force</code></td>
+            <td><code>subroute &rarr; vars.root + file_server</code></td>
           </tr>
           <tr>
             <td><strong>Unified Node/Express app (:3000)</strong></td>
@@ -311,7 +336,7 @@
             <td><code>reverse_proxy (dial: localhost:3000)</code></td>
           </tr>
           <tr>
-            <td><strong>Split WebSocket (:8080) & REST (:9011)</strong></td>
+            <td><strong>Split WebSocket (:8080) &amp; REST (:9011)</strong></td>
             <td><code>npx caddy-template ws-split &lt;domain&gt; 9011 8080</code></td>
             <td><code>subroute (/ws* &rarr; :8080, * &rarr; :9011)</code></td>
           </tr>
@@ -329,7 +354,7 @@
       </table>
 
       <!-- SECTION 5: EMERGENCY RUNBOOK -->
-      <h2><span>🛠️</span> Emergency Runbook & Ground Truth</h2>
+      <h2><span>🛠️</span> Emergency Runbook &amp; Ground Truth</h2>
 
       <div class="card">
         <h3>1. 502 Bad Gateway</h3>
@@ -346,7 +371,7 @@
         <p style="font-size:0.9rem; color:var(--text-muted);">
           Never run <code>systemctl restart caddy</code>. Use in-memory reload:
         </p>
-        <pre><code>caddy reload --config /etc/caddy/caddy.json</code><button class="copy-btn" onclick="copyText('caddy reload --config /etc/caddy/caddy.json', this)">Copy</button></pre>
+        <pre><code>caddy reload --config /etc/caddy/caddy.json</code><button type="button" class="copy-btn" onclick="copyText('caddy reload --config /etc/caddy/caddy.json', this)">Copy</button></pre>
       </div>
 
       <div class="card">
@@ -355,7 +380,7 @@
           Every mutation performed by our tools creates a timestamped backup:
         </p>
         <pre><code>cp $(ls -t /etc/caddy/caddy.json.bak.* | head -1) /etc/caddy/caddy.json
-caddy reload --config /etc/caddy/caddy.json</code><button class="copy-btn" onclick="copyText('cp $(ls -t /etc/caddy/caddy.json.bak.* | head -1) /etc/caddy/caddy.json\ncaddy reload --config /etc/caddy/caddy.json', this)">Copy</button></pre>
+caddy reload --config /etc/caddy/caddy.json</code><button type="button" class="copy-btn" onclick="copyText('cp $(ls -t /etc/caddy/caddy.json.bak.* | head -1) /etc/caddy/caddy.json\ncaddy reload --config /etc/caddy/caddy.json', this)">Copy</button></pre>
       </div>
 
       <div class="doc-footer-nav">

@@ -21,7 +21,7 @@
     <div class="header-actions">
       <input type="text" id="doc-search" class="search-input" placeholder="Search knowledge..." oninput="filterContent(this.value)">
       <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Theme">🌓 Theme</button>
-      <a href="https://github.com/keshavsoft/caddy-knowledge" target="_blank" class="btn-link">GitHub ↗</a>
+      <a href="https://github.com/keshavsoft/caddy-knowledge" target="_blank" rel="noopener" class="btn-link">GitHub ↗</a>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
         <li><a href="../index.html">🏠 Knowledge Base Home</a></li>
       </ul>
 
-      <div class="sidebar-section-title">01 The Story & Paradigms</div>
+      <div class="sidebar-section-title">01 The Story &amp; Paradigms</div>
       <ul class="sidebar-nav">
         <li><a href="../01-the-story/index.html">📖 The Dual Paradigms Overview</a></li>
         <li><a href="../01-the-story/caddyfile-adapter.html">📄 Paradigm 1: Caddyfile Adapter</a></li>
@@ -45,7 +45,7 @@
       <ul class="sidebar-nav">
         <li><a href="../02-caddy-internals/index.html">🗺️ Upstream Architecture Map</a></li>
         <li><a href="../02-caddy-internals/json-ast-hierarchy.html">🌳 JSON AST Route Anatomy</a></li>
-        <li><a href="../02-caddy-internals/reverse-proxy-and-ws.html">🔄 Reverse Proxy & WebSockets</a></li>
+        <li><a href="../02-caddy-internals/reverse-proxy-and-ws.html">🔄 Reverse Proxy &amp; WebSockets</a></li>
         <li><a href="../02-caddy-internals/static-fileserver.html">📁 Static File Server Handler</a></li>
         <li><a href="../02-caddy-internals/admin-api-and-reloads.html">⚡ Zero-Downtime Reloads vs Systemd</a></li>
       </ul>
@@ -59,7 +59,7 @@
         <li><a href="../03-the-toolchain/caddy-fileserver.html">📂 caddy-fileserver (Ubuntu Bridge)</a></li>
       </ul>
 
-      <div class="sidebar-section-title">04 Lifecycle & Models</div>
+      <div class="sidebar-section-title">04 Lifecycle &amp; Models</div>
       <ul class="sidebar-nav">
         <li><a href="../04-lifecycle-and-models/index.html">🧭 3-Stage Maturity Model</a></li>
         <li><a href="../04-lifecycle-and-models/stage1-smoke-probe.html">1️⃣ Stage 1: Smoke Probe</a></li>
@@ -71,9 +71,11 @@
       <div class="sidebar-section-title">05 Operator Runbooks</div>
       <ul class="sidebar-nav">
         <li><a href="index.html">📋 Runbook Index</a></li>
+        <li><a href="godaddy-domain-to-live-site.html">🌐 GoDaddy Domain &rarr; Live Site</a></li>
+        <li><a href="bootstrap-caddy-json.html">🧱 Bootstrap caddy.json on Fresh VPS</a></li>
         <li><a href="subdomain-to-fileserver.html" class="active">🚀 Promote call.keshavsoft.com</a></li>
-        <li><a href="disaster-recovery-backups.html">💾 Atomic Backups & Recovery</a></li>
-        <li><a href="troubleshooting-502-and-ports.html">🚨 502 Bad Gateway & Port Conflicts</a></li>
+        <li><a href="disaster-recovery-backups.html">💾 Atomic Backups &amp; Recovery</a></li>
+        <li><a href="troubleshooting-502-and-ports.html">🚨 502 Bad Gateway &amp; Port Conflicts</a></li>
       </ul>
     </aside>
 
@@ -90,17 +92,27 @@
         Step-by-step instructions to take <code>call.keshavsoft.com</code> from an unconfigured state or smoke probe to an active, production-grade static file server at <code>/usr/share/call.keshavsoft.com</code>.
       </p>
 
+      <div class="callout callout-teal">
+        <div class="callout-title">Publishing a Brand-New Root Domain Instead?</div>
+        Use <a href="godaddy-domain-to-live-site.html" style="color:var(--teal); font-weight:700;">GoDaddy Domain &rarr; Live Static Site &rarr;</a> for fresh domains, Windows PowerShell <code>scp</code> uploads, and firewall/<code>caddy.json</code> pre-flight checks.
+      </div>
+
       <h2><span>🔍</span> Pre-Flight: Inspect Current Caddy State</h2>
       <p>
         Check the status of <code>call.keshavsoft.com</code> in the live Caddy configuration:
       </p>
-      <pre><code>npx caddy-cli -d call.keshavsoft.com</code><button class="copy-btn" onclick="copyText('npx caddy-cli -d call.keshavsoft.com', this)">Copy</button></pre>
+      <pre><code>npx caddy-cli -d call.keshavsoft.com</code><button type="button" class="copy-btn" onclick="copyText('npx caddy-cli -d call.keshavsoft.com', this)">Copy</button></pre>
 
       <h2><span>⚡</span> The Fast Path: 1-Step Atomic Promotion</h2>
       <p>
-        Execute the automated initialization command:
+        If <code>call.keshavsoft.com</code> already exists in <code>caddy.json</code> (for example showing <code>(no handler)</code> or a Stage 1 smoke probe), pass <code>--force</code> so the route is replaced cleanly:
       </p>
-      <pre><code>npx caddy-fileserver init call.keshavsoft.com</code><button class="copy-btn" onclick="copyText('npx caddy-fileserver init call.keshavsoft.com', this)">Copy</button></pre>
+      <pre><code>npx caddy-fileserver init call.keshavsoft.com --force</code><button type="button" class="copy-btn" onclick="copyText('npx caddy-fileserver init call.keshavsoft.com --force', this)">Copy</button></pre>
+
+      <div class="callout callout-danger">
+        <div class="callout-title">Important <code>--force</code> Behavior</div>
+        In <code>caddy-fileserver</code>, CLI <code>force</code> defaults to <code>false</code> — so replacing an existing route fails without <code>--force</code>. Because <code>--force</code> also sets <code>overwrite: true</code> when writing the starter <code>index.html</code>, always run <code>init --force</code> <strong>before</strong> uploading your real site files into <code>/usr/share/call.keshavsoft.com</code>.
+      </div>
 
       <div class="card">
         <h3>This single command automatically:</h3>
@@ -108,12 +120,21 @@
           <li>Provisions the directory <code>/usr/share/call.keshavsoft.com</code>.</li>
           <li>Generates a clean starter <code>index.html</code>.</li>
           <li>Creates an atomic backup <code>/etc/caddy/caddy.json.bak.&lt;timestamp&gt;</code>.</li>
-          <li>Injects the Caddy JSON route block:
+          <li>Injects the exact Caddy JSON route block generated by <code>buildStaticRoute()</code>:
             <pre style="margin-top:0.5rem;"><code>{
   "match": [{ "host": ["call.keshavsoft.com"] }],
   "handle": [
-    { "handler": "vars", "root": "/usr/share/call.keshavsoft.com" },
-    { "handler": "file_server", "hide": [".git"] }
+    {
+      "handler": "subroute",
+      "routes": [
+        {
+          "handle": [
+            { "handler": "vars", "root": "/usr/share/call.keshavsoft.com" },
+            { "handler": "file_server", "hide": ["/etc/caddy/Caddyfile"] }
+          ]
+        }
+      ]
+    }
   ],
   "terminal": true
 }</code></pre>
@@ -126,28 +147,28 @@
       <p>
         Audit that the disk folder and route are fully synchronized:
       </p>
-      <pre><code>npx caddy-fileserver check call.keshavsoft.com</code><button class="copy-btn" onclick="copyText('npx caddy-fileserver check call.keshavsoft.com', this)">Copy</button></pre>
+      <pre><code>npx caddy-fileserver check call.keshavsoft.com</code><button type="button" class="copy-btn" onclick="copyText('npx caddy-fileserver check call.keshavsoft.com', this)">Copy</button></pre>
 
       <p>
         Test the public HTTPS endpoint:
       </p>
-      <pre><code>curl -I https://call.keshavsoft.com</code><button class="copy-btn" onclick="copyText('curl -I https://call.keshavsoft.com', this)">Copy</button></pre>
+      <pre><code>curl -I https://call.keshavsoft.com</code><button type="button" class="copy-btn" onclick="copyText('curl -I https://call.keshavsoft.com', this)">Copy</button></pre>
 
       <div class="callout callout-accent">
         <div class="callout-title">Expected Output:</div>
-        <code>HTTP/2 200 OK</code><br>
+        <code>HTTP/2 200</code><br>
         <code>server: Caddy</code><br>
         <code>content-type: text/html; charset=utf-8</code>
       </div>
 
       <div class="doc-footer-nav">
-        <a href="index.html" class="doc-footer-btn">
+        <a href="bootstrap-caddy-json.html" class="doc-footer-btn">
           <span class="label">&larr; Previous</span>
-          <span class="title">Runbook Index</span>
+          <span class="title">Bootstrap caddy.json</span>
         </a>
         <a href="disaster-recovery-backups.html" class="doc-footer-btn" style="text-align:right;">
           <span class="label">Next &rarr;</span>
-          <span class="title">Atomic Backups & Recovery</span>
+          <span class="title">Atomic Backups &amp; Recovery</span>
         </a>
       </div>
     </main>
