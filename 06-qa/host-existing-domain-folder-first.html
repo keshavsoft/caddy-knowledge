@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q: Domain already points to VPS — how do I host it (folder-first)? — Caddy Knowledge Base</title>
+  <meta name="description" content="Proven 6-step folder-first + Git checklist for hosting a static website on an Ubuntu VPS with Caddy when DNS already points to the server IP.">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📁</text></svg>">
+  <style>
+    main.clean-page {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.5rem 1.75rem 4.5rem;
+    }
+    .top-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .top-links a, .theme-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      background: transparent;
+      border: none;
+      font: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+    .top-links a:hover, .theme-link:hover { color: var(--primary); }
+
+    h1 { font-size: 1.9rem; margin-bottom: 0.4rem; line-height: 1.25; }
+    .subtitle { font-size: 0.96rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.55; }
+
+    .proven-note {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      margin-bottom: 1.15rem;
+      line-height: 1.5;
+    }
+    .proven-note strong { color: var(--accent); }
+    [data-theme="light"] .proven-note strong { color: #047857; }
+
+    /* Live Inputs Bar */
+    .inputs-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+      margin-bottom: 0.9rem;
+    }
+    .field label {
+      display: block;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+    .field input {
+      width: 100%;
+      background: var(--code-bg);
+      color: #f3f4f6;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 0.42rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      outline: none;
+    }
+    [data-theme="light"] .field input {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+    .field input:focus-visible {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-glow);
+    }
+
+    /* Accessible Progress Strip */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+    progress.step-progress {
+      --progress-bar-radius: 999px;
+      appearance: none;
+      flex: 1;
+      block-size: 7px;
+      border: 0 solid;
+      border-radius: var(--progress-bar-radius);
+      overflow: clip;
+      background: var(--card-border);
+      box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12);
+    }
+    progress.step-progress::-webkit-progress-bar {
+      background: transparent;
+    }
+    progress.step-progress::-webkit-progress-value {
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: var(--progress-bar-radius);
+      transition: inline-size 0.25s ease;
+    }
+    progress.step-progress::-moz-progress-bar {
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: var(--progress-bar-radius);
+      transition: inline-size 0.25s ease;
+    }
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .reset-btn:hover { color: var(--text); border-color: var(--primary); }
+
+    /* Step Blocks */
+    .step-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.9rem 1.05rem;
+      margin-bottom: 0.8rem;
+      transition: border-color 0.15s ease;
+    }
+    .step-card.is-done {
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .step-card.is-done .step-title {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+    .step-check {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-glow);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }
+    .step-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      flex: 1;
+      min-width: 180px;
+      cursor: pointer;
+    }
+    .where-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+    }
+    .where-vps { color: #fb923c; border-color: rgba(251, 146, 60, 0.35); background: rgba(251, 146, 60, 0.1); }
+    [data-theme="light"] .where-vps { color: #c2410c; }
+    .where-git { color: var(--primary); border-color: rgba(56, 189, 248, 0.35); background: var(--primary-glow); }
+    .where-web { color: var(--accent); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.1); }
+
+    .step-note {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0 0 0.55rem 1.7rem;
+      line-height: 1.5;
+    }
+    .step-warn {
+      font-size: 0.82rem;
+      color: var(--warning);
+      margin: 0.45rem 0 0.25rem 1.7rem;
+      line-height: 1.45;
+    }
+    [data-theme="light"] .step-warn { color: #b45309; }
+
+    /* Command Rows + Accessible Copy Control */
+    .cmd-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-left: 1.7rem;
+    }
+    .cmd-sublabel {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+    .cmd-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 7px;
+      padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+    }
+    .cmd-row pre,
+    .cmd-row code {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      background: transparent;
+      color: #e2e8f0;
+      padding: 0;
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+    .copy {
+      position: relative;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+    .copy-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      min-inline-size: 64px;
+      min-block-size: 28px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #cbd5e1;
+      border-radius: 5px;
+      padding: 0.24rem 0.6rem;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .copy-button:hover { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+    .copy-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .copy-button .icon-check { display: none; }
+    .copy-button[data-copied] {
+      color: #34d399;
+      border-color: #34d399;
+      background: rgba(52, 211, 153, 0.14);
+    }
+    .copy-button[data-copied] .icon-copy { display: none; }
+    .copy-button[data-copied] .icon-check { display: inline; }
+    .copy-button[data-failed] {
+      color: #fca5a5;
+      border-color: #f87171;
+      background: rgba(248, 113, 113, 0.14);
+    }
+    .tip {
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block-end: calc(100% + 6px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      padding: 0.18rem 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .copy-button[data-copied] + .tip,
+    .copy-button[data-failed] + .tip {
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      progress.step-progress::-webkit-progress-value,
+      progress.step-progress::-moz-progress-bar,
+      .copy-button,
+      .tip {
+        transition: none;
+      }
+    }
+
+    /* Collapsible Notes */
+    .step-more {
+      margin: 0.55rem 0 0 1.7rem;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+    .step-more summary {
+      cursor: pointer;
+      color: var(--text-muted);
+      font-weight: 600;
+      user-select: none;
+      width: fit-content;
+    }
+    .step-more summary:hover { color: var(--primary); }
+    .step-more-body {
+      margin-top: 0.45rem;
+      padding: 0.65rem 0.85rem;
+      background: rgba(148, 163, 184, 0.06);
+      border-left: 2px solid var(--card-border);
+      border-radius: 0 6px 6px 0;
+      line-height: 1.6;
+    }
+    .step-more-body a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .step-more-body a:hover { text-decoration: underline; }
+    .step-more-body ul { margin: 0.35rem 0 0.35rem 1.15rem; }
+
+    .footer-note {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .footer-note a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .footer-note a:hover { text-decoration: underline; }
+
+    @media (max-width: 680px) {
+      main.clean-page { padding: 1.1rem 1rem 3.5rem; }
+      .inputs-bar { grid-template-columns: 1fr; }
+      .cmd-list, .step-note, .step-warn, .step-more { margin-left: 0; }
+      h1 { font-size: 1.55rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="clean-page">
+    <nav class="top-links" aria-label="Breadcrumb">
+      <div>
+        <a href="../index.html">&larr; Home</a>
+        &nbsp;&rsaquo;&nbsp;
+        <a href="index.html">Q&amp;A</a>
+        &nbsp;&rsaquo;&nbsp;
+        <span style="color:var(--text);">Folder-first + Git hosting</span>
+      </div>
+      <button type="button" class="theme-link" onclick="toggleTheme()" title="Toggle Light/Dark Theme">🌓 Theme</button>
+    </nav>
+
+    <h1>Q: Domain already points to my VPS — how do I host it (folder-first)?</h1>
+    <p class="subtitle">
+      No registrar changes and no mandatory smoke probe. <strong>Ask the server first</strong> where existing static sites live, deploy via Git into that folder, wire Caddy safely without overwriting files, and verify live HTTPS.
+    </p>
+
+    <div class="proven-note">
+      <strong>Proven live on <code>server6358</code> (Dec 29, 2026):</strong> Verified end-to-end with <code>adityaortho.com</code> &rarr; cloned from <code>github.com/keshavsoft/aditya</code> into <code>/usr/share/adityaortho.com</code>, wired to <code>file_server</code> on <code>srv0</code> with <code>.git</code> &amp; <code>README.txt</code> returning <code>HTTP/2 404</code>, and <code>npx caddy-fileserver check</code> reporting <strong>Aligned</strong>.
+    </div>
+
+    <!-- Live Inputs -->
+    <section class="inputs-bar" aria-label="Command parameters">
+      <div class="field">
+        <label for="in-domain">Domain</label>
+        <input id="in-domain" type="text" value="example.com" placeholder="adityaortho.com">
+      </div>
+      <div class="field">
+        <label for="in-repo">Git Repo URL</label>
+        <input id="in-repo" type="text" value="https://github.com/keshavsoft/example-site.git" placeholder="https://github.com/keshavsoft/aditya.git">
+      </div>
+      <div class="field">
+        <label for="in-existing">Existing Static Folder</label>
+        <input id="in-existing" type="text" value="call.keshavsoft.com" placeholder="call.keshavsoft.com">
+      </div>
+    </section>
+
+    <!-- Accessible Progress Bar -->
+    <div class="progress-row">
+      <span id="progress-label">0 / 6 done</span>
+      <progress class="step-progress" id="progress-bar" max="6" value="0" aria-labelledby="progress-label"></progress>
+      <button type="button" class="reset-btn" id="reset-btn">Reset</button>
+    </div>
+
+    <!-- STEP 1 -->
+    <article class="step-card" data-step="1">
+      <div class="step-head">
+        <input class="step-check" type="checkbox" id="chk-1" data-chk="step1">
+        <span class="step-num">Step 1</span>
+        <label class="step-title" for="chk-1">Check which config file Caddy actually runs</label>
+        <span class="where-tag where-vps">VPS SSH</span>
+      </div>
+      <p class="step-note">Confirm systemd runs <code>/etc/caddy/caddy.json</code> (not <code>Caddyfile</code>), so your changes survive reboots.</p>
+      <div class="cmd-list">
+        <div class="cmd-row">
+          <code id="cmd-s1">systemctl cat caddy | grep -E "ExecStart|ExecReload"
+ls -la /etc/caddy</code>
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-s1" aria-label="Copy Step 1 Caddy config check commands">
+              <span class="icon-copy" aria-hidden="true">Copy</span>
+              <span class="icon-check" aria-hidden="true">✓ Done</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+        </div>
+      </div>
+      <details class="step-more">
+        <summary>What to look for</summary>
+        <div class="step-more-body">
+          The <strong>last</strong> <code>ExecStart=</code> and <code>ExecReload=</code> lines should reference <code>/etc/caddy/caddy.json</code>. Missing <code>caddy.json</code>? Follow <a href="../05-runbooks/bootstrap-caddy-json.html">Bootstrap caddy.json on a Fresh VPS &rarr;</a> first.
+        </div>
+      </details>
+    </article>
+
+    <!-- STEP 2 -->
+    <article class="step-card" data-step="2">
+      <div class="step-head">
+        <input class="step-check" type="checkbox" id="chk-2" data-chk="step2">
+        <span class="step-num">Step 2</span>
+        <label class="step-title" for="chk-2">Ask Caddy where existing static sites live</label>
+        <span class="where-tag where-vps">VPS SSH</span>
+      </div>
+      <p class="step-note">Don't guess between <code>/usr/share/&lt;domain&gt;</code> and <code>/usr/share/caddy/&lt;domain&gt;</code> — read the live server table first.</p>
+      <div class="cmd-list">
+        <div class="cmd-row">
+          <code id="cmd-s2">npx caddy-cli /etc/caddy/caddy.json</code>
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-s2" aria-label="Copy Step 2 caddy-cli list command">
+              <span class="icon-copy" aria-hidden="true">Copy</span>
+              <span class="icon-check" aria-hidden="true">✓ Done</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+        </div>
+      </div>
+      <details class="step-more">
+        <summary>What this reveals</summary>
+        <div class="step-more-body">
+          Look at rows where <code>Type</code> is <code>file_server</code>. On <code>server6358</code>, both <code>cli.keshavsoft.com</code> and <code>call.keshavsoft.com</code> use <strong><code>/usr/share/&lt;domain&gt;</code></strong> (not <code>/usr/share/caddy/&lt;domain&gt;</code>). Also note whether your new domain already has a route row (e.g. a leftover <code>static_response</code> probe).
+        </div>
+      </details>
+    </article>
+
+    <!-- STEP 3 -->
+    <article class="step-card" data-step="3">
+      <div class="step-head">
+        <input class="step-check" type="checkbox" id="chk-3" data-chk="step3">
+        <span class="step-num">Step 3</span>
+        <label class="step-title" for="chk-3">Inspect an existing site folder on disk</label>
+        <span class="where-tag where-vps">VPS SSH</span>
+      </div>
+      <p class="step-note">See the real owner, permissions, and file layout — and confirm whether <code id="txt-new-dir-3">/usr/share/example.com</code> already exists.</p>
+      <div class="cmd-list">
+        <div class="cmd-row">
+          <code id="cmd-s3">ls -la /usr/share/call.keshavsoft.com /usr/share/example.com</code>
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-s3" aria-label="Copy Step 3 folder inspection command">
+              <span class="icon-copy" aria-hidden="true">Copy</span>
+              <span class="icon-check" aria-hidden="true">✓ Done</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+        </div>
+      </div>
+      <details class="step-more">
+        <summary>Why this matters</summary>
+        <div class="step-more-body">
+          <code>No such file or directory</code> for the new domain is expected. Existing folders show owner/permissions (<code>root:root</code>, <code>drwxr-xr-x</code> / <code>-rw-r--r--</code>) and confirm they are Git clones (<code>.git/</code> present) — meaning we can deploy via Git and hide <code>.git</code> in Caddy.
+        </div>
+      </details>
+    </article>
+
+    <!-- STEP 4 -->
+    <article class="step-card" data-step="4">
+      <div class="step-head">
+        <input class="step-check" type="checkbox" id="chk-4" data-chk="step4">
+        <span class="step-num">Step 4</span>
+        <label class="step-title" for="chk-4">Push the site to Git, then clone into the folder</label>
+        <span class="where-tag where-git">PC &rarr; VPS</span>
+      </div>
+      <p class="step-note">Push your static folder from your PC first, then clone it into <code id="txt-new-dir-4">/usr/share/example.com</code>. Future updates become a single <code>git pull</code> with zero Caddy reloads.</p>
+      <div class="cmd-list">
+        <span class="cmd-sublabel">Local PC (inside your website folder, after creating the empty GitHub repo):</span>
+        <div class="cmd-row">
+          <code id="cmd-s4-local">git init -b main
+git add -A
+git commit -m "Initial site commit"
+git remote add origin https://github.com/keshavsoft/example-site.git
+git push -u origin main</code>
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-s4-local" aria-label="Copy Step 4 local git push commands">
+              <span class="icon-copy" aria-hidden="true">Copy</span>
+              <span class="icon-check" aria-hidden="true">✓ Done</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+        </div>
+        <span class="cmd-sublabel">VPS SSH:</span>
+        <div class="cmd-row">
+          <code id="cmd-s4-vps">git clone https://github.com/keshavsoft/example-site.git /usr/share/example.com
+ls -la /usr/share/example.com</code>
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-s4-vps" aria-label="Copy Step 4 VPS git clone commands">
+              <span class="icon-copy" aria-hidden="true">Copy</span>
+              <span class="icon-check" aria-hidden="true">✓ Done</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+        </div>
+      </div>
+      <details class="step-more">
+        <summary>Public vs private repo &amp; updating later</summary>
+        <div class="step-more-body">
+          <ul>
+            <li><strong>Draft websites:</strong> Consider a <strong>private</strong> repo while awaiting approval (private repos need a deploy key or token on the VPS for <code>git clone</code>).</li>
+            <li><strong>Later updates:</strong> Run <code>git -C /usr/share/&lt;domain&gt; pull</code> on the VPS — no Caddy reload needed.</li>
+            <li><strong>Alternative without Git:</strong> Upload files directly via <code>scp</code> or SFTP (WinSCP/FileZilla over SSH port 22), then run <code>chmod -R a+rX</code>.</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <!-- STEP 5 -->
+    <article class="step-card" data-step="5">
+      <div class="step-head">
+        <input class="step-check" type="checkbox" id="chk-5" data-chk="step5">
+        <span class="step-num">Step 5</span>
+        <label class="step-title" for="chk-5">Back up, wire Caddy <code>file_server</code>, validate &amp; hot-reload</label>
+        <span class="where-tag where-vps">VPS SSH</span>
+      </div>
+      <p class="step-note">Safely replaces an existing route (e.g. a leftover probe) <em>or</em> appends a new route to the <code>:443</code> server, hides <code>.git</code> &amp; <code>README.txt</code>, validates JSON, and hot-reloads Caddy.</p>
+      <p class="step-warn">⚠ Do <strong>not</strong> run <code>npx caddy-fileserver init &lt;domain&gt; --force</code> after cloning — <code>--force</code> sets <code>overwrite: true</code> and replaces your real <code>index.html</code> with a starter template.</p>
+      <div class="cmd-list">
+        <div class="cmd-row">
+          <pre id="cmd-s5">cp /etc/caddy/caddy.json /etc/caddy/caddy.json.bak.$(date +%s)</pre>
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-s5" aria-label="Copy Step 5 Caddy backup, route update, validate, and reload script">
+              <span class="icon-copy" aria-hidden="true">Copy</span>
+              <span class="icon-check" aria-hidden="true">✓ Done</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+        </div>
+      </div>
+      <details class="step-more">
+        <summary>Why not skip backup / validate / hide?</summary>
+        <div class="step-more-body">
+          <ul>
+            <li><strong><code>hide</code> list:</strong> Blocks <code>.git</code>, <code>README.txt</code>, and <code>/etc/caddy/Caddyfile</code> from being served publicly.</li>
+            <li><strong><code>caddy validate</code>:</strong> Catches any JSON mistake before <code>caddy reload</code> touches live traffic.</li>
+            <li><strong><code>:443</code> server lookup:</strong> Avoids accidentally appending a new domain into an HTTP-only <code>:80</code> server block.</li>
+            <li><strong><code>www.</code> alias:</strong> Once DNS for <code>www.&lt;domain&gt;</code> also points here, add it to <code>match[0].host</code>.</li>
+          </ul>
+        </div>
+      </details>
+    </article>
+
+    <!-- STEP 6 -->
+    <article class="step-card" data-step="6">
+      <div class="step-head">
+        <input class="step-check" type="checkbox" id="chk-6" data-chk="step6">
+        <span class="step-num">Step 6</span>
+        <label class="step-title" for="chk-6">Verify live HTTPS, hidden files &amp; disk alignment</label>
+        <span class="where-tag where-web">VPS + Browser</span>
+      </div>
+      <p class="step-note">Expect <code>HTTP/2 200</code> on the homepage, <code>HTTP/2 404</code> on <code>README.txt</code> and <code>.git/HEAD</code>, and <strong>Aligned</strong> from <code>caddy-fileserver check</code>.</p>
+      <div class="cmd-list">
+        <div class="cmd-row">
+          <code id="cmd-s6">curl -sI https://example.com | head -1            # expect 200
+curl -sI https://example.com/README.txt | head -1 # expect 404
+curl -sI https://example.com/.git/HEAD | head -1  # expect 404
+npx caddy-fileserver check example.com</code>
+          <span class="copy">
+            <button type="button" class="copy-button" command="--copy" commandfor="cmd-s6" aria-label="Copy Step 6 verification commands">
+              <span class="icon-copy" aria-hidden="true">Copy</span>
+              <span class="icon-check" aria-hidden="true">✓ Done</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+        </div>
+      </div>
+      <details class="step-more">
+        <summary>Only if Step 6 fails: troubleshooting &amp; rollback</summary>
+        <div class="step-more-body">
+          <ul>
+            <li><strong>Check DNS:</strong> <code>dig +short &lt;domain&gt; @8.8.8.8</code> — confirm it matches this VPS public IP.</li>
+            <li><strong>Check firewall:</strong> Confirm TCP ports <code>80</code> and <code>443</code> are open in both <code>ufw status</code> and your VPS cloud firewall panel.</li>
+            <li><strong>See the real TLS/HTTP error:</strong> <code>curl -vI https://&lt;domain&gt;</code> (much clearer than <code>caddy-subdomain probe</code> v1.1.2, which prints <em>Pending</em> for every failure).</li>
+            <li><strong>Optional probe:</strong> <a href="../04-lifecycle-and-models/stage1-smoke-probe.html">Stage 1: Smoke Probe</a> is useful only when isolating DNS/TLS from files.</li>
+            <li><strong>Rollback:</strong> <a href="../05-runbooks/disaster-recovery-backups.html">Atomic Backups &amp; Recovery &rarr;</a> (restore the latest <code>caddy.json.bak.*</code> and run <code>caddy reload --config /etc/caddy/caddy.json</code>).</li>
+          </ul>
+          Open <a id="link-live" href="https://example.com" target="_blank" rel="noopener">https://example.com</a> in your browser to double-check pages, images, CSS, and mobile layout.
+        </div>
+      </details>
+    </article>
+
+    <div class="footer-note">
+      <a href="index.html">&larr; Back to Q&amp;A</a>
+      <a href="how-to-publish-static-website.html">Probe-first + scp checklist &rarr;</a>
+    </div>
+  </main>
+
+  <script src="../js/main.js"></script>
+  <script>
+    (function () {
+      const STORE_KEY = 'caddy-qa-folder-first-v1';
+      const inDomain = document.getElementById('in-domain');
+      const inRepo = document.getElementById('in-repo');
+      const inExisting = document.getElementById('in-existing');
+      const checks = Array.from(document.querySelectorAll('input[data-chk]'));
+      const progressLabel = document.getElementById('progress-label');
+      const progressBar = document.getElementById('progress-bar');
+      const resetBtn = document.getElementById('reset-btn');
+
+      function loadState() {
+        try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; }
+      }
+
+      function saveState() {
+        const done = {};
+        checks.forEach((c) => { done[c.dataset.chk] = c.checked; });
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify({
+            domain: inDomain.value,
+            repo: inRepo.value,
+            existing: inExisting.value,
+            done
+          }));
+        } catch {}
+      }
+
+      function clean(val, fallback) {
+        const v = (val || '').trim();
+        return v || fallback;
+      }
+
+      function renderCommands() {
+        const domain = clean(inDomain.value, 'example.com')
+          .toLowerCase()
+          .replace(/^https?:\/\//i, '')
+          .replace(/\/+$/, '');
+        const repo = clean(inRepo.value, 'https://github.com/keshavsoft/example-site.git');
+        const existing = clean(inExisting.value, 'call.keshavsoft.com')
+          .replace(/^\/+/, '')
+          .replace(/^usr\/share\//, '')
+          .replace(/\/+$/, '');
+        const root = `/usr/share/${domain}`;
+        const url = `https://${domain}`;
+
+        document.getElementById('txt-new-dir-3').textContent = root;
+        document.getElementById('txt-new-dir-4').textContent = root;
+
+        document.getElementById('cmd-s3').textContent =
+          `ls -la /usr/share/${existing} ${root}`;
+
+        document.getElementById('cmd-s4-local').textContent =
+          `git init -b main\n` +
+          `git add -A\n` +
+          `git commit -m "Initial site commit"\n` +
+          `git remote add origin ${repo}\n` +
+          `git push -u origin main`;
+
+        document.getElementById('cmd-s4-vps').textContent =
+          `git clone ${repo} ${root}\n` +
+          `ls -la ${root}`;
+
+        document.getElementById('cmd-s5').textContent = [
+          `cp /etc/caddy/caddy.json /etc/caddy/caddy.json.bak.$(date +%s)`,
+          `node <<'EOF'`,
+          `const fs = require('fs');`,
+          `const file = '/etc/caddy/caddy.json';`,
+          `const domain = ${JSON.stringify(domain)};`,
+          `const root = ${JSON.stringify(root)};`,
+          `const cfg = JSON.parse(fs.readFileSync(file, 'utf8'));`,
+          `const newRoute = {`,
+          `  match: [{ host: [domain] }],`,
+          `  handle: [{`,
+          `    handler: 'subroute',`,
+          `    routes: [{`,
+          `      handle: [`,
+          `        { handler: 'vars', root },`,
+          `        { handler: 'file_server', hide: ['.git', 'README.txt', '/etc/caddy/Caddyfile'] }`,
+          `      ]`,
+          `    }]`,
+          `  }],`,
+          `  terminal: true`,
+          `};`,
+          `const servers = cfg.apps.http.servers || {};`,
+          `let replaced = 0;`,
+          `for (const srv of Object.values(servers)) {`,
+          `  srv.routes = (srv.routes || []).map((r) => {`,
+          `    const has = (r.match || []).some((m) => (m.host || []).some((h) => h.toLowerCase() === domain));`,
+          `    if (has) { replaced++; return newRoute; }`,
+          `    return r;`,
+          `  });`,
+          `}`,
+          `if (!replaced) {`,
+          `  const entry = Object.entries(servers).find(([, s]) => (s.listen || []).some((p) => String(p).includes(':443'))) || Object.entries(servers)[0];`,
+          `  if (!entry) throw new Error('No HTTP server block found in caddy.json');`,
+          `  entry[1].routes = entry[1].routes || [];`,
+          `  entry[1].routes.push(newRoute);`,
+          `  console.log('Added route on', entry[0]);`,
+          `} else {`,
+          `  console.log('Replaced routes:', replaced);`,
+          `}`,
+          `fs.writeFileSync(file, JSON.stringify(cfg, null, 2));`,
+          `EOF`,
+          `caddy validate --config /etc/caddy/caddy.json && caddy reload --config /etc/caddy/caddy.json`
+        ].join('\n');
+
+        document.getElementById('cmd-s6').textContent =
+          `curl -sI ${url} | head -1            # expect 200\n` +
+          `curl -sI ${url}/README.txt | head -1 # expect 404\n` +
+          `curl -sI ${url}/.git/HEAD | head -1  # expect 404\n` +
+          `npx caddy-fileserver check ${domain}`;
+
+        const liveLink = document.getElementById('link-live');
+        liveLink.href = url;
+        liveLink.textContent = url;
+      }
+
+      function renderProgress() {
+        let doneCount = 0;
+        checks.forEach((c) => {
+          c.closest('.step-card').classList.toggle('is-done', c.checked);
+          if (c.checked) doneCount++;
+        });
+        progressLabel.textContent = `${doneCount} / ${checks.length} done`;
+        progressBar.max = checks.length;
+        progressBar.value = doneCount;
+      }
+
+      /* Accessible copy button using Invoker Commands + fallback */
+      const timers = new WeakMap();
+      let lastMessage = '';
+
+      function legacyCopy(text) {
+        const previousFocus = document.activeElement;
+        const field = Object.assign(document.createElement('textarea'), { value: text });
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          field.remove();
+          previousFocus?.focus({ preventScroll: true });
+        }
+      }
+
+      function report(button, ok) {
+        const tip = button.nextElementSibling;
+        clearTimeout(timers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        let message = ok ? 'Copied' : 'Copy failed';
+        if (message === lastMessage) message += '\u00A0';
+        lastMessage = message;
+        tip.textContent = '';
+        void button.offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        requestAnimationFrame(() => { tip.textContent = message; });
+        timers.set(button, setTimeout(() => {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          tip.textContent = '';
+        }, 2000));
+      }
+
+      async function copy(button, target) {
+        const text = target.matches('input, textarea') ? target.value : target.innerText.trim();
+        if (!text) return;
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.writeText) {
+            throw new Error('Clipboard API unavailable');
+          }
+          await navigator.clipboard.writeText(text);
+          report(button, true);
+        } catch {
+          report(button, legacyCopy(text));
+        }
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener('command', (event) => {
+          if (event.command === '--copy') copy(event.source, event.target);
+        }, true);
+      } else {
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented) return;
+          const button = event.target.closest('button[command="--copy"]');
+          if (!button) return;
+          const target = document.getElementById(button.getAttribute('commandfor'));
+          if (target) copy(button, target);
+        });
+      }
+
+      const saved = loadState();
+      if (saved.domain) inDomain.value = saved.domain;
+      if (saved.repo) inRepo.value = saved.repo;
+      if (saved.existing) inExisting.value = saved.existing;
+      if (saved.done) {
+        checks.forEach((c) => { c.checked = Boolean(saved.done[c.dataset.chk]); });
+      }
+
+      [inDomain, inRepo, inExisting].forEach((el) => {
+        el.addEventListener('input', () => {
+          renderCommands();
+          saveState();
+        });
+      });
+
+      checks.forEach((c) => {
+        c.addEventListener('change', () => {
+          renderProgress();
+          saveState();
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        checks.forEach((c) => { c.checked = false; });
+        renderProgress();
+        saveState();
+      });
+
+      renderCommands();
+      renderProgress();
+    })();
+  </script>
+</body>
+</html>
